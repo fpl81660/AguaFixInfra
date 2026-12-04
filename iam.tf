@@ -86,14 +86,24 @@ resource "aws_iam_role_policy" "github_deploy" {
 
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [{
-      Effect   = "Allow"
-      Action   = "ec2-instance-connect:OpenTunnel"
-      Resource = aws_ec2_instance_connect_endpoint.aguafix.arn
-      Condition = {
-        NumericEquals = { "ec2-instance-connect:remotePort" = 22 }
-        IpAddress     = { "ec2-instance-connect:privateIpAddress" = "${aws_instance.api.private_ip}/32" }
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = "ec2:DescribeInstanceConnectEndpoints"
+        Resource = "*"
+        Condition = {
+          StringEquals = { "ec2:Region" = var.aws_region }
+        }
+      },
+      {
+        Effect   = "Allow"
+        Action   = "ec2-instance-connect:OpenTunnel"
+        Resource = aws_ec2_instance_connect_endpoint.aguafix.arn
+        Condition = {
+          NumericEquals = { "ec2-instance-connect:remotePort" = 22 }
+          IpAddress     = { "ec2-instance-connect:privateIpAddress" = "${aws_instance.api.private_ip}/32" }
+        }
       }
-    }]
+    ]
   })
 }

@@ -12,7 +12,7 @@ variable "ssh_public_key" {
   type = string
   validation {
     condition     = can(regex("^(ssh-ed25519|ssh-rsa) [A-Za-z0-9+/=]+( [^\r\n]*)?$", var.ssh_public_key))
-    error_message = "Indica el contenido de una clave SSH pública."
+    error_message = "Indica el contenido de una clave SSH p�blica."
   }
 }
 
@@ -28,7 +28,7 @@ variable "bucket_name" {
   type = string
   validation {
     condition     = can(regex("^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$", var.bucket_name))
-    error_message = "Usa un nombre de bucket único con minúsculas, números y guiones."
+    error_message = "Usa un nombre de bucket �nico con min�sculas, n�meros y guiones."
   }
 }
 
@@ -62,7 +62,7 @@ variable "db_user" {
   default = "aguafix"
   validation {
     condition     = can(regex("^[a-z_][a-z0-9_]{0,62}$", var.db_user))
-    error_message = "Usa un usuario PostgreSQL válido."
+    error_message = "Usa un usuario PostgreSQL v�lido."
   }
 }
 
@@ -71,7 +71,7 @@ variable "db_name" {
   default = "aguafix"
   validation {
     condition     = can(regex("^[a-z_][a-z0-9_]{0,62}$", var.db_name))
-    error_message = "Usa un nombre de base PostgreSQL válido."
+    error_message = "Usa un nombre de base PostgreSQL v�lido."
   }
 }
 
@@ -81,7 +81,7 @@ variable "db_password" {
   ephemeral = true
   validation {
     condition     = length(var.db_password) >= 24 && !can(regex("[\r\n]", var.db_password))
-    error_message = "Usa una contraseña de base de datos de al menos 24 caracteres y una sola línea."
+    error_message = "Usa una contrase�a de base de datos de al menos 24 caracteres y una sola l�nea."
   }
 }
 
@@ -114,7 +114,7 @@ variable "session_secret" {
   ephemeral = true
   validation {
     condition     = length(var.session_secret) >= 32 && !can(regex("[\r\n]", var.session_secret))
-    error_message = "Indica un secreto para sesiones de al menos 32 caracteres y una sola línea."
+    error_message = "Indica un secreto para sesiones de al menos 32 caracteres y una sola l�nea."
   }
 }
 
@@ -136,7 +136,7 @@ variable "secret_version" {
 
 variable "github_repository" {
   type    = string
-  default = "fpl81660/AguaFixAPI"
+  default = "fpl81660@204938709/AguaFixAPI@1366764034"
 }
 
 variable "github_oidc_provider_arn" {
