@@ -28,7 +28,7 @@ if state.exists() and state.read_text(encoding="utf-8").strip() == current:
     raise SystemExit(0)
 
 credentials = f"{settings['username']}:{settings['password']}".encode()
-query = urlencode({"hostname": settings["hostname"], "myip": ip})
+query = urlencode({"hostname": "all.ddnskey.com", "myip": ip})
 result = request(
     f"https://dynupdate.no-ip.com/nic/update?{query}",
     {

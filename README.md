@@ -7,7 +7,7 @@ Terraform crea la VPC, la EC2, el acceso SSH con EC2 Instance Connect, el bucket
 Usa Terraform 1.11 o superior, AWS CLI v2 y una cuenta AWS con acceso autorizado a la región elegida. En una cuenta AWS que ya tenga el proveedor OIDC de GitHub, pasa su ARN mediante `github_oidc_provider_arn`.
 
 1. Confirma que el repositorio público de Docker Hub tiene `<usuario>/aguafix-api:latest` con la revisión que incorpora `/api/health`. Si hace falta publicar la primera imagen, ejecuta el workflow de `main` con `publish_only`.
-2. Usa el hostname existente en No-IP y sus credenciales DDNS. Ingresa el agente de actualización indicado por No-IP en `noip_user_agent`.
+2. Usa el hostname existente en No-IP y una clave DDNS dedicada a ese hostname. Ingresa el usuario y la contraseña de esa clave y el agente de actualización indicado por No-IP en `noip_user_agent`.
 3. Copia `terraform.tfvars.example` a `terraform.tfvars` y completa los valores reales localmente. `ssh_public_key` recibe el contenido del archivo público. Conserva la clave privada en GitHub Secrets. La contraseña de PostgreSQL y el secreto de sesión deben ser aleatorios e independientes.
 4. Ejecuta Terraform desde este repositorio.
 
