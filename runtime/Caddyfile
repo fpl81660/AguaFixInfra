@@ -1,0 +1,20 @@
+{
+  auto_https disable_redirects
+}
+
+http://{$NOIP_HOSTNAME} {
+  @status {
+    method GET
+    path /
+  }
+  handle @status {
+    reverse_proxy api:3000
+  }
+  handle {
+    redir https://{$NOIP_HOSTNAME}{uri} 308
+  }
+}
+
+https://{$NOIP_HOSTNAME} {
+  reverse_proxy api:3000
+}

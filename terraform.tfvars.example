@@ -1,0 +1,22 @@
+aws_region      = "us-east-1"
+instance_type   = "t3.small"
+ssh_public_key  = ""
+docker_user     = ""
+bucket_name     = ""
+noip_hostname   = ""
+noip_username   = ""
+noip_password   = ""
+noip_user_agent = "AguaFix DDNS/1.0 contacto@example.invalid"
+
+db_user                    = "aguafix"
+db_name                    = "aguafix"
+db_password                = ""
+mailer_service             = "gmail"
+mailer_user                = ""
+mailer_token               = ""
+reports_notification_email = ""
+session_secret             = ""
+municipal_user_ids         = []
+secret_version             = 1
+
+github_repository = "fpl81660/AguaFixAPI"

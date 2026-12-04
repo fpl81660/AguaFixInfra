@@ -1,0 +1,94 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get -o Acquire::Retries=5 update
+apt-get -o Acquire::Retries=5 install -y docker.io docker-compose-v2 curl unzip python3
+systemctl enable --now docker
+
+if ! command -v aws >/dev/null; then
+  temp_dir="$(mktemp -d)"
+  curl --fail --silent --show-error --retry 5 https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o "$temp_dir/awscliv2.zip"
+  unzip -q "$temp_dir/awscliv2.zip" -d "$temp_dir"
+  "$temp_dir/aws/install"
+fi
+
+install -d -m 0755 "${deployment_dir}"
+cd "${deployment_dir}"
+
+cat > compose.yaml <<'AGUAFIX_COMPOSE'
+${compose}
+AGUAFIX_COMPOSE
+cat > Caddyfile <<'AGUAFIX_CADDY'
+${caddy}
+AGUAFIX_CADDY
+chmod 0644 Caddyfile
+cat > configure.py <<'AGUAFIX_CONFIGURE'
+${configure}
+AGUAFIX_CONFIGURE
+cat > noip.py <<'AGUAFIX_NOIP'
+${noip}
+AGUAFIX_NOIP
+cat > start.sh <<'AGUAFIX_START'
+${start}
+AGUAFIX_START
+cat > settings.json <<'AGUAFIX_SETTINGS'
+${settings}
+AGUAFIX_SETTINGS
+
+cat > /usr/local/sbin/aguafix-deploy <<'AGUAFIX_DEPLOY'
+#!/bin/bash
+set -euo pipefail
+exec /bin/bash /opt/aguafix/start.sh
+AGUAFIX_DEPLOY
+chmod 0755 /usr/local/sbin/aguafix-deploy
+
+cat > /etc/systemd/system/aguafix.service <<'AGUAFIX_SERVICE'
+[Unit]
+Description=AguaFix API
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/aguafix-deploy
+TimeoutStartSec=8min
+
+[Install]
+WantedBy=multi-user.target
+AGUAFIX_SERVICE
+
+cat > /etc/systemd/system/aguafix-noip.service <<'AGUAFIX_DDNS_SERVICE'
+[Unit]
+Description=AguaFix No-IP
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+UMask=0077
+WorkingDirectory=/opt/aguafix
+ExecStart=/usr/bin/python3 /opt/aguafix/noip.py
+AGUAFIX_DDNS_SERVICE
+
+cat > /etc/systemd/system/aguafix-noip.timer <<'AGUAFIX_DDNS_TIMER'
+[Unit]
+Description=Actualización DNS de AguaFix
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target
+AGUAFIX_DDNS_TIMER
+
+systemctl daemon-reload
+systemctl enable aguafix.service aguafix-noip.timer
+/usr/bin/python3 /opt/aguafix/configure.py
+systemctl start aguafix-noip.service || true
+systemctl start aguafix-noip.timer
+systemctl start aguafix.service

@@ -1,0 +1,15 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.auto.tfvars
+*.tfvars.json
+.env
+.env.*
+*.pem
+*.key
+id_rsa
+id_ed25519
+crash.log
+crash.*.log

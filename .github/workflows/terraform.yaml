@@ -1,0 +1,33 @@
+name: Verify AguaFix infrastructure
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ~1.11
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false
+      - run: terraform validate
+      - run: bash -n templates/user_data.sh.tftpl && bash -n runtime/start.sh
+      - run: python3 -m py_compile runtime/configure.py runtime/noip.py
+      - name: Verify Docker Compose and Caddy
+        env:
+          DOCKER_USER: aguafix
+          NOIP_HOSTNAME: aguafix.example.test
+        run: |
+          touch runtime/.app.env runtime/.database.env
+          docker compose -f runtime/compose.yaml config --quiet
+          docker run --rm --env NOIP_HOSTNAME \
+            --volume "$PWD/runtime/Caddyfile:/etc/caddy/Caddyfile:ro" \
+            caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
